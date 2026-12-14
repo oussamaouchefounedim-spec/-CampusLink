@@ -41,6 +41,7 @@ $posts = $query->fetchAll();
     </form>
 
     <h2>Mes annonces (<?= (int) $postCount ?>)</h2>
+    <p><a href="/CampusLink/post.php?action=create">Ajouter une annonce</a></p>
     <?php if (!$posts): ?>
         <p>Vous n'avez pas encore publié d'annonce.</p>
     <?php else: ?>
@@ -50,6 +51,11 @@ $posts = $query->fetchAll();
                     <?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?>
                     — <?= htmlspecialchars($post['category'], ENT_QUOTES, 'UTF-8') ?>
                     — <?= $post['status'] === 'ACTIVE' ? 'Active' : 'Fermée' ?>
+                    — <a href="/CampusLink/post.php?action=edit&id=<?= (int) $post['id'] ?>">Modifier</a>
+                    <form method="post" action="/CampusLink/post.php?action=delete">
+                        <input type="hidden" name="id" value="<?= (int) $post['id'] ?>">
+                        <button type="submit">Supprimer</button>
+                    </form>
                 </li>
             <?php endforeach; ?>
         </ul>
