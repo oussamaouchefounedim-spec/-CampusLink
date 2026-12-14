@@ -4,19 +4,11 @@ require_once __DIR__ . '/database.php';
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
 $action = $_POST['action'] ?? $_GET['action'] ?? 'login';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $formToken = $_POST['csrf_token'] ?? '';
-
-    if (!is_string($formToken) || !hash_equals($_SESSION['csrf_token'], $formToken)) {
-        $error = 'Formulaire invalide. Rechargez la page.';
-    } elseif ($action === 'logout') {
+    if ($action === 'logout') {
         $_SESSION = [];
         session_destroy();
         header('Location: /CampusLink/index.php');
@@ -102,7 +94,6 @@ if (!in_array($action, ['login', 'register'], true)) {
 
     <form method="post" action="/CampusLink/auth.php?action=<?= $action ?>">
         <input type="hidden" name="action" value="<?= $action ?>">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($action === 'register'): ?>
             <label>Nom <input name="name" maxlength="120" required></label><br>
         <?php endif; ?>

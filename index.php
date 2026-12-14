@@ -4,10 +4,6 @@ require_once __DIR__ . '/database.php';
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
 $user = $_SESSION['user'] ?? null;
 $postId = (int) ($_GET['id'] ?? 0);
 $error = '';
@@ -37,13 +33,9 @@ if ($postId > 0) {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $formToken = $_POST['csrf_token'] ?? '';
-        $validToken = is_string($formToken) && hash_equals($_SESSION['csrf_token'], $formToken);
         $message = is_string($_POST['message'] ?? null) ? trim($_POST['message']) : '';
 
-        if (!$validToken) {
-            $error = 'Formulaire invalide. Rechargez la page.';
-        } elseif (!$user) {
+        if (!$user) {
             header('Location: /CampusLink/auth.php?action=login');
             exit;
         } elseif ((int) $user['id'] === (int) $post['owner_id']) {
@@ -112,7 +104,6 @@ if ($postId > 0) {
         <p><a href="/CampusLink/dashboard.php">Mon espace</a> · <a href="/CampusLink/requests.php">Mes demandes</a></p>
         <form method="post" action="/CampusLink/auth.php?action=logout">
             <input type="hidden" name="action" value="logout">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
             <button type="submit">Déconnexion</button>
         </form>
     <?php else: ?>
@@ -140,7 +131,6 @@ if ($postId > 0) {
             <p>Cette annonce est fermée.</p>
         <?php else: ?>
             <form method="post" action="/CampusLink/index.php?id=<?= $postId ?>">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                 <label>Votre message
                     <textarea name="message" minlength="5" maxlength="2000" required></textarea>
                 </label>

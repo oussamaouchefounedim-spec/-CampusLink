@@ -3,10 +3,6 @@ require_once __DIR__ . '/database.php';
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
 if (!isset($_SESSION['user'])) {
     header('Location: /CampusLink/auth.php');
     exit;
@@ -46,7 +42,6 @@ $posts = $query->fetchAll();
     <p><a href="/CampusLink/index.php">Annonces</a> · <a href="/CampusLink/requests.php">Mes demandes</a></p>
     <form method="post" action="/CampusLink/auth.php?action=logout">
         <input type="hidden" name="action" value="logout">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit">Déconnexion</button>
     </form>
     <p>Mes annonces : <?= (int) $postCount ?>. Demandes reçues : <?= (int) $messageCount ?>.</p>
@@ -63,7 +58,6 @@ $posts = $query->fetchAll();
                     (<?= htmlspecialchars($post['category'], ENT_QUOTES, 'UTF-8') ?>, <?= $post['status'] === 'ACTIVE' ? 'Active' : 'Fermée' ?>)
                     — <a href="/CampusLink/post.php?action=edit&id=<?= (int) $post['id'] ?>">Modifier</a>
                     <form method="post" action="/CampusLink/post.php?action=delete">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= (int) $post['id'] ?>">
                         <button type="submit">Supprimer</button>
                     </form>

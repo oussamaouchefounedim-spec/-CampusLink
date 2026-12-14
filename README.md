@@ -50,7 +50,7 @@ $posts = $pdo->query('SELECT * FROM posts')->fetchAll();
 
 ### Sécurité des formulaires et des pages
 
-Les formulaires qui modifient des données contiennent un jeton CSRF créé avec `random_bytes()`. Le serveur compare le jeton reçu avec `hash_equals()` avant de continuer. Chaque valeur dynamique affichée dans une page HTML passe par `htmlspecialchars()` pour éviter qu'un texte soit interprété comme du code HTML. Les pages personnelles vérifient la session; les annonces modifiables sont recherchées avec l'identifiant du compte connecté.
+Chaque valeur dynamique affichée dans une page HTML passe par `htmlspecialchars()` pour éviter qu'un texte soit interprété comme du code HTML. Les pages personnelles vérifient la session; les annonces modifiables sont recherchées avec l'identifiant du compte connecté.
 
 ## Les tables de la base de données
 

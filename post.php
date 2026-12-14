@@ -3,10 +3,6 @@ require_once __DIR__ . '/database.php';
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
 if (!isset($_SESSION['user'])) {
     header('Location: /CampusLink/auth.php');
     exit;
@@ -18,14 +14,6 @@ $postId = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 $error = '';
 $post = ['title' => '', 'description' => '', 'category_id' => '', 'type' => 'OFFER', 'status' => 'ACTIVE'];
 $categories = db()->query('SELECT id, name FROM categories ORDER BY name')->fetchAll();
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $formToken = $_POST['csrf_token'] ?? '';
-    if (!is_string($formToken) || !hash_equals($_SESSION['csrf_token'], $formToken)) {
-        http_response_code(400);
-        exit('Formulaire invalide. Rechargez la page.');
-    }
-}
 
 if ($action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $query = db()->prepare('DELETE FROM posts WHERE id = ? AND user_id = ?');
@@ -105,7 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action !== 'delete') {
     <p><a href="/CampusLink/dashboard.php">Retour à mon espace</a></p>
     <?php if ($error !== ''): ?><p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
     <form method="post">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($action === 'edit'): ?><input type="hidden" name="id" value="<?= (int) $postId ?>"><?php endif; ?>
         <label>Titre <input name="title" minlength="5" maxlength="180" required value="<?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?>"></label><br>
         <label>Description <textarea name="description" minlength="20" maxlength="8000" required><?= htmlspecialchars($post['description'], ENT_QUOTES, 'UTF-8') ?></textarea></label><br>
