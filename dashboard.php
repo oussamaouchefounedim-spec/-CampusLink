@@ -30,6 +30,7 @@ $posts = $query->fetchAll();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mon espace - CampusLink</title>
+    <link rel="stylesheet" href="/CampusLink/assets/style.css">
 </head>
 <body>
     <h1>Mon espace</h1>
