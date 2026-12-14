@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'name' => $name,
                     'email' => $email,
                 ];
-                header('Location: /CampusLink/index.php');
+                header('Location: /CampusLink/dashboard.php');
                 exit;
             } catch (PDOException $exception) {
                 $error = 'Inscription impossible. Cette adresse e-mail est peut-être déjà utilisée.';
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'name' => $user['name'],
                     'email' => $user['email'],
                 ];
-                header('Location: /CampusLink/index.php');
+                header('Location: /CampusLink/dashboard.php');
                 exit;
             }
 

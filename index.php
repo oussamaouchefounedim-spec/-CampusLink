@@ -66,6 +66,7 @@ if ($postId > 0) {
 <body>
     <h1><a href="/CampusLink/index.php">CampusLink</a></h1>
     <?php if (isset($_SESSION['user'])): ?>
+        <p><a href="/CampusLink/dashboard.php">Mon espace</a></p>
         <p>Bonjour <?= htmlspecialchars($_SESSION['user']['name'], ENT_QUOTES, 'UTF-8') ?></p>
         <form method="post" action="/CampusLink/auth.php?action=logout">
             <input type="hidden" name="action" value="logout">

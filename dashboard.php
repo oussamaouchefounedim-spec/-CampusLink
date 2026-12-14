@@ -1,0 +1,58 @@
+<?php
+require_once __DIR__ . '/database.php';
+
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
+if (!isset($_SESSION['user'])) {
+    header('Location: /CampusLink/auth.php?action=login');
+    exit;
+}
+
+$user = $_SESSION['user'];
+$query = db()->prepare('SELECT COUNT(*) FROM posts WHERE user_id = ?');
+$query->execute([$user['id']]);
+$postCount = $query->fetchColumn();
+
+$query = db()->prepare(
+    'SELECT posts.*, categories.name AS category
+     FROM posts
+     JOIN categories ON categories.id = posts.category_id
+     WHERE posts.user_id = ?
+     ORDER BY posts.created_at DESC'
+);
+$query->execute([$user['id']]);
+$posts = $query->fetchAll();
+?>
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon espace - CampusLink</title>
+</head>
+<body>
+    <h1>Mon espace</h1>
+    <p>Bonjour <?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?></p>
+    <p><a href="/CampusLink/index.php">Retour aux annonces</a></p>
+    <form method="post" action="/CampusLink/auth.php?action=logout">
+        <input type="hidden" name="action" value="logout">
+        <button type="submit">Déconnexion</button>
+    </form>
+
+    <h2>Mes annonces (<?= (int) $postCount ?>)</h2>
+    <?php if (!$posts): ?>
+        <p>Vous n'avez pas encore publié d'annonce.</p>
+    <?php else: ?>
+        <ul>
+            <?php foreach ($posts as $post): ?>
+                <li>
+                    <?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?>
+                    — <?= htmlspecialchars($post['category'], ENT_QUOTES, 'UTF-8') ?>
+                    — <?= $post['status'] === 'ACTIVE' ? 'Active' : 'Fermée' ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</body>
+</html>
