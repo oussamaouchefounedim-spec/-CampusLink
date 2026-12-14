@@ -34,7 +34,9 @@ $posts = $query->fetchAll();
 <body>
     <h1>Mon espace</h1>
     <p>Bonjour <?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?></p>
-    <p><a href="/CampusLink/index.php">Retour aux annonces</a></p>
+    <p><a href="/CampusLink/index.php">Retour aux annonces</a> ·
+        <a href="/CampusLink/requests.php">Mes demandes</a>
+    </p>
     <form method="post" action="/CampusLink/auth.php?action=logout">
         <input type="hidden" name="action" value="logout">
         <button type="submit">Déconnexion</button>
