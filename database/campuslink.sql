@@ -43,8 +43,8 @@ CREATE TABLE IF NOT EXISTS requests (
 
 INSERT IGNORE INTO categories (name) VALUES
     ('Informatique'),
-    ('Mathématiques'),
+    ('Mathematiques'),
     ('Langues'),
     ('Sciences'),
     ('Livres et ressources'),
-    ('Autres compétences');
+    ('Autres competences');
