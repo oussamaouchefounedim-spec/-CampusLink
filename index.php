@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/database.php';
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_start();
 
 $postId = (int) ($_GET['id'] ?? 0);
 $post = null;
@@ -63,6 +65,17 @@ if ($postId > 0) {
 </head>
 <body>
     <h1><a href="/CampusLink/index.php">CampusLink</a></h1>
+    <?php if (isset($_SESSION['user'])): ?>
+        <p>Bonjour <?= htmlspecialchars($_SESSION['user']['name'], ENT_QUOTES, 'UTF-8') ?></p>
+        <form method="post" action="/CampusLink/auth.php?action=logout">
+            <input type="hidden" name="action" value="logout">
+            <button type="submit">Déconnexion</button>
+        </form>
+    <?php else: ?>
+        <p><a href="/CampusLink/auth.php?action=login">Connexion</a> ·
+            <a href="/CampusLink/auth.php?action=register">Créer un compte</a>
+        </p>
+    <?php endif; ?>
 
     <?php if ($post): ?>
         <p><a href="/CampusLink/index.php">Retour aux annonces</a></p>
